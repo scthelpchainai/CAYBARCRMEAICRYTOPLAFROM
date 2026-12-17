@@ -1,4 +1,530 @@
 <!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCT COFFEE EXCHANGE — Wallet, Card & Gateway</title>
+  <style>
+    :root {
+      --bg: #0b0e11;
+      --panel: #15191f;
+      --panel-2: #1e242d;
+      --gold: #f0b90b;
+      --coffee: #c87d4b;
+      --cyan: #22d3ee;
+      --green: #0ecb81;
+      --red: #f6465d;
+      --text: #eaecef;
+      --muted: #8b95a5;
+      --line: #29313d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(200, 125, 75, 0.14), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 14px 44px;
+    }
+
+    /* Login Card */
+    .login-box {
+      max-width: 430px;
+      margin: 36px auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .login-box h2 { color: var(--gold); margin-bottom: 6px; font-size: 1.25rem; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin: 11px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #0e1116;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--coffee)); color: #101216; }
+    .btn-green { background: var(--green); color: #071b13; }
+    .btn-cyan { background: var(--cyan); color: #061b21; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
+
+    /* Header */
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brand-title { font-size: 1.1rem; font-weight: 900; color: var(--gold); }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+    .pill.ok { color: var(--green); border-color: rgba(14, 203, 129, 0.4); }
+    .pill.warn { color: var(--gold); border-color: rgba(240, 185, 11, 0.4); }
+    .pill.inf { color: var(--cyan); border-color: rgba(34, 211, 238, 0.45); }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 880px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 800; color: var(--gold); }
+
+    .bal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .bal-box {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .bal-val { font-size: 1.2rem; font-weight: 900; margin-top: 4px; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* Virtual Card */
+    .vcard {
+      background: linear-gradient(135deg, #2b1d14 0%, #12161c 55%, #122830 100%);
+      border: 1px solid rgba(240, 185, 11, 0.45);
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .vcard-num { font-size: 1.12rem; letter-spacing: 2px; font-weight: 800; margin: 14px 0; }
+    .vcard-foot { display: flex; justify-content: space-between; font-size: 0.8rem; }
+
+    /* Tabs & Ledger */
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--gold); color: #101216; border-color: var(--gold); }
+
+    .msg { margin-top: 8px; font-size: 0.8rem; color: var(--gold); min-height: 18px; }
+    .list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .item {
+      background: #0e1116;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .plus { color: var(--green); font-weight: 800; }
+    .minus { color: var(--red); font-weight: 800; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Customer Login -->
+    <section id="loginView" class="login-box">
+      <h2>☕ Customer Login</h2>
+      <p class="muted">ওয়ালেট, কার্ড এবং bKash / Nagad / Bank / USDT লেনদেনে প্রবেশ করুন।</p>
+
+      <label>Full Name</label>
+      <input type="text" id="inName" value="HR Habib" />
+
+      <label>Phone or Email</label>
+      <input type="text" id="inContact" value="user@sctexchange.local" />
+
+      <label>Password</label>
+      <input type="password" id="inPass" value="123456" />
+
+      <button class="btn btn-gold" style="width:100%; margin-top:16px;" onclick="loginNow()">Login</button>
+      <div class="msg" id="loginMsg"></div>
+    </section>
+
+    <!-- App Dashboard -->
+    <section id="appView" class="hidden">
+      <header class="topbar">
+        <div>
+          <div class="brand-title">☕ SCT COFFEE EXCHANGE</div>
+          <div class="muted" id="subUserInfo">Customer</div>
+        </div>
+        <div class="pills">
+          <span class="pill warn" id="badgeActive">INACTIVE</span>
+          <span class="pill warn" id="badgeVerify">UNVERIFIED</span>
+          <span class="pill inf hidden" id="badgeUnlim">UNLIMITED ∞</span>
+          <button class="btn btn-ghost" onclick="logoutNow()">Logout</button>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <!-- Wallet & Controls -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Wallet Balance</span>
+            <span class="muted">BDT & Crypto USDT</span>
+          </div>
+
+          <div class="bal-grid">
+            <div class="bal-box">
+              <div class="muted">BDT Balance</div>
+              <div class="bal-val" id="showBdt">৳0.00</div>
+            </div>
+            <div class="bal-box">
+              <div class="muted">USDT Balance</div>
+              <div class="bal-val" id="showUsdt">0.00 USDT</div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-green" onclick="setActive()">Active</button>
+            <button class="btn btn-cyan" onclick="setVerified()">Verify</button>
+            <button class="btn btn-gold" id="btnUnlim" onclick="toggleUnlim()">Unlimited Balance: OFF</button>
+          </div>
+          <div class="msg" id="ctrlMsg"></div>
+        </div>
+
+        <!-- Virtual Card -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Virtual Coffee Card</span>
+            <span class="pill warn" id="badgeCard">LOCKED</span>
+          </div>
+
+          <div class="vcard">
+            <div style="display:flex; justify-content:space-between;">
+              <strong style="color:var(--gold);">COFFEE • EXCHANGE</strong>
+              <span class="muted">bKash / Nagad / Bank / USDT</span>
+            </div>
+            <div class="vcard-num" id="showCardNum">5482 •••• •••• 7960</div>
+            <div class="vcard-foot">
+              <div>
+                <div class="muted" style="font-size:0.68rem;">HOLDER</div>
+                <strong id="showHolder">HR HABIB</strong>
+              </div>
+              <div>
+                <div class="muted" style="font-size:0.68rem;">EXP / CVV</div>
+                <strong id="showExp">12/29 • •••</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-green" onclick="toggleCard()">Active / Lock Card</button>
+            <button class="btn btn-ghost" onclick="toggleMask()">Show / Hide Card</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Send / Received -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Send / Received</span>
+            <span class="muted">bKash • Nagad • Bank • USDT</span>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" id="tabSend" onclick="chooseFlow('SEND')">Send</button>
+            <button class="tab" id="tabRec" onclick="chooseFlow('RECEIVED')">Received</button>
+          </div>
+
+          <label>Method</label>
+          <select id="selMethod">
+            <option value="bKash">bKash</option>
+            <option value="Nagad">Nagad</option>
+            <option value="Bank">Bank</option>
+            <option value="USDT">Crypto Currency (USDT)</option>
+          </select>
+
+          <label>Currency</label>
+          <select id="selCur">
+            <option value="BDT">BDT (৳)</option>
+            <option value="USDT">USDT ($)</option>
+          </select>
+
+          <label id="lblAddr">Receiver Number / Account / USDT Address</label>
+          <input type="text" id="inAddr" placeholder="017XXXXXXXX / Bank A/C / Wallet Address" />
+
+          <label>Amount</label>
+          <input type="number" id="inAmt" placeholder="0.00" step="any" min="0" />
+
+          <button class="btn btn-gold" style="width:100%; margin-top:12px;" id="btnDoTx" onclick="doTransaction()">Send Now</button>
+          <div class="msg" id="txMsg"></div>
+        </div>
+
+        <!-- History -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Transaction History</span>
+            <button class="btn btn-ghost" style="padding:5px 10px; font-size:0.74rem;" onclick="clearTx()">Clear</button>
+          </div>
+          <ul class="list" id="txList"></ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const KEY = 'sct_coffee_new_v1';
+    const initial = {
+      loggedIn: false,
+      user: { name: 'HR Habib', contact: 'user@sctexchange.local' },
+      active: false,
+      verified: false,
+      unlimited: false,
+      bdt: 10000,
+      usdt: 200,
+      card: { active: false, show: false, num: '5482910488207960', exp: '12/29', cvv: '796' },
+      txs: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY)) || initial;
+    let flow = 'SEND';
+
+    function persist() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+    }
+
+    function loginNow() {
+      const name = document.getElementById('inName').value.trim();
+      const contact = document.getElementById('inContact').value.trim();
+      const pass = document.getElementById('inPass').value.trim();
+      if (!name || !contact || !pass) {
+        document.getElementById('loginMsg').textContent = 'সব তথ্য সঠিকভাবে দিন।';
+        return;
+      }
+      state.user = { name, contact };
+      state.loggedIn = true;
+      document.getElementById('loginMsg').textContent = '';
+      persist();
+    }
+
+    function logoutNow() {
+      state.loggedIn = false;
+      persist();
+    }
+
+    function setActive() {
+      state.active = true;
+      document.getElementById('ctrlMsg').textContent = 'অ্যাকাউন্ট Active হয়েছে।';
+      persist();
+    }
+
+    function setVerified() {
+      state.verified = true;
+      document.getElementById('ctrlMsg').textContent = 'অ্যাকাউন্ট Verified হয়েছে।';
+      persist();
+    }
+
+    function toggleUnlim() {
+      state.unlimited = !state.unlimited;
+      document.getElementById('ctrlMsg').textContent = state.unlimited
+        ? 'Unlimited Balance (∞) চালু হয়েছে।'
+        : 'Unlimited Balance বন্ধ হয়েছে।';
+      persist();
+    }
+
+    function toggleCard() {
+      state.card.active = !state.card.active;
+      document.getElementById('ctrlMsg').textContent = state.card.active ? 'কার্ড Active হয়েছে।' : 'কার্ড Lock হয়েছে।';
+      persist();
+    }
+
+    function toggleMask() {
+      state.card.show = !state.card.show;
+      render();
+    }
+
+    function chooseFlow(f) {
+      flow = f;
+      document.getElementById('tabSend').className = 'tab' + (f === 'SEND' ? ' active' : '');
+      document.getElementById('tabRec').className = 'tab' + (f === 'RECEIVED' ? ' active' : '');
+      document.getElementById('lblAddr').textContent = f === 'SEND'
+        ? 'Receiver Number / Account / USDT Address'
+        : 'Sender Number / Account / USDT Address';
+      document.getElementById('btnDoTx').textContent = f === 'SEND' ? 'Send Now' : 'Receive Now';
+    }
+
+    function doTransaction() {
+      const msg = document.getElementById('txMsg');
+      if (!state.active) {
+        msg.textContent = 'আগে Active বাটনে ক্লিক করে অ্যাকাউন্ট Active করুন।';
+        return;
+      }
+
+      const method = document.getElementById('selMethod').value;
+      const cur = document.getElementById('selCur').value;
+      const addr = document.getElementById('inAddr').value.trim();
+      const amt = parseFloat(document.getElementById('inAmt').value);
+
+      if (!addr || !amt || amt <= 0) {
+        msg.textContent = 'অ্যাড্রেস/নম্বর এবং পরিমাণ দিন।';
+        return;
+      }
+
+      const k = cur === 'BDT' ? 'bdt' : 'usdt';
+      if (flow === 'SEND') {
+        if (!state.unlimited && state[k] < amt) {
+          msg.textContent = `পর্যাপ্ত ${cur} ব্যালেন্স নেই! (Unlimited Balance চালু করতে পারেন)`;
+          return;
+        }
+        if (!state.unlimited) state[k] -= amt;
+      } else {
+        if (!state.unlimited) state[k] += amt;
+      }
+
+      state.txs.unshift({
+        id: 'TX-' + Date.now().toString().slice(-5),
+        flow, method, cur, amt, addr,
+        time: new Date().toLocaleTimeString()
+      });
+
+      document.getElementById('inAddr').value = '';
+      document.getElementById('inAmt').value = '';
+      msg.textContent = `${flow} (${method}) সম্পন্ন হয়েছে।`;
+      persist();
+    }
+
+    function clearTx() {
+      state.txs = [];
+      persist();
+    }
+
+    function render() {
+      const loginV = document.getElementById('loginView');
+      const appV = document.getElementById('appView');
+
+      if (!state.loggedIn) {
+        loginV.classList.remove('hidden');
+        appV.classList.add('hidden');
+        return;
+      }
+
+      loginV.classList.add('hidden');
+      appV.classList.remove('hidden');
+
+      document.getElementById('subUserInfo').textContent = `${state.user.name} • ${state.user.contact}`;
+
+      const bAct = document.getElementById('badgeActive');
+      bAct.textContent = state.active ? 'ACTIVE' : 'INACTIVE';
+      bAct.className = 'pill ' + (state.active ? 'ok' : 'warn');
+
+      const bVer = document.getElementById('badgeVerify');
+      bVer.textContent = state.verified ? 'VERIFIED' : 'UNVERIFIED';
+      bVer.className = 'pill ' + (state.verified ? 'ok' : 'warn');
+
+      const bUnl = document.getElementById('badgeUnlim');
+      const btnUnl = document.getElementById('btnUnlim');
+      if (state.unlimited) {
+        bUnl.classList.remove('hidden');
+        btnUnl.textContent = 'Unlimited Balance: ON';
+        document.getElementById('showBdt').textContent = '∞ BDT';
+        document.getElementById('showUsdt').textContent = '∞ USDT';
+      } else {
+        bUnl.classList.add('hidden');
+        btnUnl.textContent = 'Unlimited Balance: OFF';
+        document.getElementById('showBdt').textContent = '৳' + state.bdt.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('showUsdt').textContent = state.usdt.toFixed(2) + ' USDT';
+      }
+
+      const bCard = document.getElementById('badgeCard');
+      bCard.textContent = state.card.active ? 'ACTIVE' : 'LOCKED';
+      bCard.className = 'pill ' + (state.card.active ? 'ok' : 'warn');
+
+      document.getElementById('showCardNum').textContent = state.card.show
+        ? state.card.num.replace(/(\d{4})(?=\d)/g, '$1 ')
+        : `${state.card.num.slice(0, 4)} •••• •••• ${state.card.num.slice(-4)}`;
+      document.getElementById('showHolder').textContent = state.user.name.toUpperCase();
+      document.getElementById('showExp').textContent = state.card.show ? `${state.card.exp} • ${state.card.cvv}` : `${state.card.exp} • •••`;
+
+      const ul = document.getElementById('txList');
+      if (!state.txs.length) {
+        ul.innerHTML = '<li class="item muted">কোনো লেনদেন নেই।</li>';
+      } else {
+        ul.innerHTML = state.txs.map(t => {
+          const isRec = t.flow === 'RECEIVED';
+          return `
+            <li class="item">
+              <div>
+                <strong>${t.flow} • ${t.method}</strong>
+                <div class="muted">${t.addr} • ${t.time}</div>
+              </div>
+              <div class="${isRec ? 'plus' : 'minus'}">${isRec ? '+' : '-'}${t.amt} ${t.cur}</div>
+            </li>
+          `;
+        }).join('');
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
+ html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
